@@ -1,0 +1,34 @@
+/* 🔹 Admin theme overrides */
+.admin-theme {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+}
+
+.admin-card {
+    border: 1px solid #00adb5;
+    box-shadow: 0 0 20px rgba(0, 173, 181, 0.3);
+}
+
+.admin-card h2 {
+    color: #00adb5;
+}
+
+.admin-btn {
+    background-color: #00adb5;
+    margin-top: 15px;
+}
+
+.admin-btn:hover {
+    background-color: #02c8c8;
+}
+
+.back-to-main {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #aaa;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.back-to-main:hover {
+    color: #fff;
+}

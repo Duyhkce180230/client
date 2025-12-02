@@ -1,0 +1,401 @@
+/* ===== GLOBAL ===== */
+body {
+    background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.login-container {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== CARD ===== */
+.login-card {
+    width: 400px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 40px 36px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.login-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* ===== ICON ===== */
+.login-icon {
+    width: 64px;
+    height: 64px;
+    background: #2563eb;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* ===== TEXT ===== */
+.login-card h2 {
+    margin: 0;
+    font-weight: 700;
+    color: #111827;
+    font-size: 26px;
+}
+
+.login-card p {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+/* ===== INPUT ===== */
+.login-card input {
+    width: 100%;
+    padding: 12px 0px;
+    margin-top: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 15px;
+    background-color: #f9fafb;
+    text-indent: 15px;
+    transition: all 0.2s ease;
+}
+
+.login-card input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* ===== BUTTONS ===== */
+.primary-btn {
+    width: 100%;
+    background: linear-gradient(90deg, #2563eb, #1d4ed8);
+    color: #fff;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.primary-btn:hover {
+    background: linear-gradient(90deg, #1e3a8a, #1e40af);
+    transform: translateY(-1px);
+}
+
+.link-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    cursor: pointer;
+    font-size: 14px;
+    transition: color 0.2s;
+    padding: 5px 0px 10px 5px;
+}
+
+.link-btn:hover {
+    color: #1e40af;
+    text-decoration: underline;
+}
+
+.forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+/* ===== GOOGLE BUTTON ===== */
+.google-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.google-btn:hover {
+    background-color: #f3f4f6;
+}
+
+.google-btn img {
+    width: 22px;
+    height: 22px;
+}
+
+/* ===== DIVIDER ===== */
+.divider {
+    position: relative;
+    text-align: center;
+    margin: 22px 0;
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    position: absolute;
+    width: 40%;
+    height: 1px;
+    top: 50%;
+    background-color: #e5e7eb;
+}
+
+.divider::before {
+    left: 0;
+}
+.divider::after {
+    right: 0;
+}
+
+/* ===== REGISTER TEXT ===== */
+.register-text {
+    font-size: 14px;
+    color: #6b7280;
+    margin-top: 12px;
+}
+
+/* ===== SNACKBAR ===== */
+.snackbar {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    min-width: 250px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    color: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    animation: slideIn 0.4s ease, fadeOut 0.4s ease 3s forwards;
+    z-index: 1000;
+}
+.snackbar.success {
+    background-color: #15803d; /* xanh lá */
+}
+.snackbar.error {
+    background-color: #dc2626;
+}
+.snackbar.warning {
+    background-color: #d97706;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInOut {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    15% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+    to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ===== DIALOG ===== */
+.dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.dialog {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    width: 380px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    animation: fadeIn 0.25s ease;
+}
+
+.dialog input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 1px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #f9fafb;
+    font-size: 14px;
+    text-indent: 15px;
+}
+
+.dialog input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background-color: #fff;
+}
+
+.dialog input::placeholder {
+    padding-right: 40px;
+}
+
+.dialog-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.outlined-btn {
+    background: none;
+    border: 1px solid #2563eb;
+    color: #2563eb;
+    border-radius: 8px;
+    margin-top: 10px;
+    padding: 3px 15px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.cancel-btn {
+    background: none;
+    border: 1px solid #2563eb;
+    color: #2563eb;
+    border-radius: 8px;
+    padding: 3px 15px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+}
+
+.outlined-btn:hover {
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+
+
+/* 🔹 Input */
+.login-input {
+    width: 100%;
+    padding: 12px 14px;
+    margin-top: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 15px;
+    background-color: #f9fafb;
+    transition: all 0.2s ease;
+    text-indent: 4px;
+}
+
+.login-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    background-color: #fff;
+}
+
+/* 🔹 Email + nút gửi code */
+.input-with-button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.verify-btn {
+    white-space: nowrap;
+    padding: 12px 16px;
+    margin-top: 12px;
+    background-color: #2563eb;
+    color: white;
+    font-weight: 500;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.verify-btn:hover {
+    background-color: #1d4ed8;
+}
+
+/* 🔹 Button chính */
+.login-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    background-color: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.login-btn:hover {
+    background-color: #15803d;
+}
+
+/* 🔹 Nút phụ (Back to login) */
+.secondary-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: 1px solid #2563eb;
+    color: #2563eb;
+    background-color: white;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.secondary-btn:hover {
+    background-color: #eff6ff;
+}
+
+/* 🔹 Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
