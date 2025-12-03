@@ -13,8 +13,11 @@ export default function RecordForm({
 }) {
   const patientId = propPatientId;
 
+  // Đặt giá trị ngày hiện tại làm mặc định cho Record Date
+  const today = dayjs().format("YYYY-MM-DD");
+
   const [form, setForm] = useState({
-    recordDate: "",
+    recordDate: today,  // Đặt mặc định ngày hiện tại
     recordType: "",
     medicalHistory: "",
     currentMedications: "",
@@ -30,7 +33,7 @@ export default function RecordForm({
   useEffect(() => {
     if (editing) {
       setForm({
-        recordDate: editing.recordDate || "",
+        recordDate: editing.recordDate || today,  // Đảm bảo rằng recordDate là ngày hiện tại nếu không có giá trị
         recordType: editing.recordType || "",
         medicalHistory: editing.medicalHistory || "",
         currentMedications: editing.currentMedications || "",
@@ -39,30 +42,13 @@ export default function RecordForm({
         lastTestDate: editing.lastTestDate || "",
       });
     }
-  }, [editing]);
+  }, [editing, today]);
 
-
+  // Bỏ qua kiểm tra ngày tương lai và quá khứ
   const validate = () => {
     const e = {};
-    const today = new Date().toISOString().split('T')[0]; // Ngày hôm nay dưới định dạng "YYYY-MM-DD"
 
-    // Kiểm tra Record Date không được để trống và không được là ngày trong tương lai
-    if (!form.recordDate) e.recordDate = "Record Date is required";
-    if (form.recordDate && dayjs(form.recordDate).isAfter(today)) {
-      e.recordDate = "Record Date cannot be in the future";
-    }
-
-    // Kiểm tra Last Test Date không được để trống và không được là ngày trong tương lai
-    if (form.lastTestDate && dayjs(form.lastTestDate).isAfter(today)) {
-      e.lastTestDate = "Last Test Date cannot be in the future";
-    }
-
-    // Kiểm tra Record Date không được lớn hơn Last Test Date
-    if (form.recordDate && form.lastTestDate && dayjs(form.recordDate).isAfter(dayjs(form.lastTestDate))) {
-      e.recordDate = "Record Date cannot be after Last Test Date";
-    }
-
-    // Kiểm tra các trường khác
+    // Kiểm tra các trường bắt buộc khác
     if (!form.medicalHistory?.trim()) e.medicalHistory = "Medical History is required";
     if (!form.currentMedications?.trim()) e.currentMedications = "Current Medications are required";
     if (!form.clinicalNotes?.trim()) e.clinicalNotes = "Clinical Notes are required";
@@ -70,11 +56,6 @@ export default function RecordForm({
     setErrors(e);  // Cập nhật trạng thái lỗi
     return !Object.keys(e).length; // Nếu không có lỗi, trả về true
   };
-
-
-
-
-
 
   const submit = async () => {
     console.log('Đang gửi form...');
@@ -126,13 +107,9 @@ export default function RecordForm({
     }
   };
 
-
-
   const handleSnackClose = () => {
     setSnackOpen(false);
   };
-
-  const today = new Date().toISOString().split('T')[0]; // Lấy ngày hôm nay
 
   return (
     <Box sx={{ mt: 1 }}>
@@ -151,10 +128,7 @@ export default function RecordForm({
               setForm((f) => ({ ...f, recordDate: e.target.value }))
             }
           />
-
         </Grid>
-
-
 
         {/* Record Type */}
         <Grid item xs={12} md={8}>
@@ -233,8 +207,6 @@ export default function RecordForm({
               setForm((f) => ({ ...f, lastTestDate: e.target.value }))
             }
           />
-
-
         </Grid>
 
         {/* Clinical Notes */}

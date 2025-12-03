@@ -101,7 +101,27 @@ const testOrderService = {
   getCommentsForTestOrder: async (testOrderId) => {
     const response = await httpClient.get(`${API.TEST_ORDERS}/${testOrderId}/comments`);
     return response.data;
-  }
+  },
+
+    aiLearn: async (createRequest) => {
+        const response = await httpClient.post(`${API.TEST_ORDERS}/ai/learn`, createRequest);
+        return response.data;
+    },
+
+    aiReview: async (orderId) => {
+        const response = await httpClient.post(`${API.TEST_ORDERS}/${orderId}/ai-review`);
+        return response.data;
+    },
+
+    aiConfirm: async (orderId) => {
+        const response = await httpClient.post(`${API.TEST_ORDERS}/${orderId}/ai-confirm`);
+        return response.data;
+    },
+
+    getAiReview: async (orderId) => {
+        const res = await httpClient.get(`${API.TEST_ORDERS}/${orderId}/ai-review`);
+        return res.data;
+    }
 };
 
 export default testOrderService;

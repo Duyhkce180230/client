@@ -34,23 +34,11 @@ export default function AdminLogin() {
       }
 
       setToken(token);
-
       const payload = JSON.parse(atob(token.split(".")[1]));
       const role = payload.role || payload.roles?.[0] || payload.scope;
-      const isFirstLogin = json.result?.firstLogin;
-
-      // ❗ Nếu lần đầu đăng nhập → bắt đổi mật khẩu
-      if (isFirstLogin) {
-        showMessage("Please change your password first!", "info");
-        navigate("/change-password-first");
-        return;
-      }
-
-      // Hiển thị thông báo admin login
       if (role?.toUpperCase().includes("ADMIN")) {
         showMessage("Admin login successful!", "success");
       }
-
       setTimeout(() => {
         // ✅ Kiểm tra quyền admin
         if (role?.toUpperCase().includes("ADMIN")) {
@@ -60,12 +48,10 @@ export default function AdminLogin() {
           localStorage.removeItem("token");
         }
       }, 1000);
-
     } catch (err) {
       showMessage(err.message || "Login failed", "error");
     }
   };
-
 
   return (
       <div className="login-container admin-theme">

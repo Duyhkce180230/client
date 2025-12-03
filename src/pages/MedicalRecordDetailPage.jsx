@@ -54,6 +54,11 @@ export default function MedicalRecordDetailPage() {
     const [filterPriority, setFilterPriority] = useState("ALL");
     const [filterDate, setFilterDate] = useState("");
 
+    //AI
+    const [aiReviewResult, setAiReviewResult] = useState(null);
+    const [openAiDialog, setOpenAiDialog] = useState(false);
+
+
     useEffect(() => { loadData(); }, [patientId, recordId]);
 
     // Client-side filtering logic
@@ -114,6 +119,47 @@ export default function MedicalRecordDetailPage() {
         setOpenConfirm(true);
     };
 
+    const handleAIReview = async (order) => {
+        const { testOrderId, status } = order;
+
+        if (status === "AI_REVIEWED") {
+            // Đơn đã được AI review → chỉ cần lấy lại kết quả
+            try {
+                const result = await testOrderService.getAiReview(testOrderId);
+                setAiReviewResult(result?.data || result);
+                setOpenAiDialog(true);
+                showSnack("AI review result already exists");
+            } catch (e) {
+                showSnack("Unable to fetch AI review result", "error");
+            }
+            return;
+        }
+
+        if (status !== "COMPLETED") {
+            // Đơn chưa hoàn thành → không gọi AI Review
+            showSnack("Only COMPLETED orders can be reviewed by AI", "error");
+            return;
+        }
+
+        // Đơn đã COMPLETED nhưng chưa AI_REVIEWED → gọi AI Review
+        try {
+            const result = await testOrderService.aiReview(testOrderId);
+            setAiReviewResult(result?.data || result);
+            setOpenAiDialog(true);
+            showSnack("AI reviewed successfully");
+        } catch (e) {
+            if (e.response?.status === 409) {
+                const result = await testOrderService.getAiReview(testOrderId);
+                setAiReviewResult(result?.data || result);
+                setOpenAiDialog(true);
+                showSnack("AI review result already exists");
+            } else {
+                showSnack(e.response?.data?.message || "Error occurred while calling AI Review", "error");
+            }
+        }
+    };
+
+
     // Confirm Dialog Handler
     const handleConfirm = async () => {
         if(confirmAction) await confirmAction();
@@ -166,6 +212,7 @@ export default function MedicalRecordDetailPage() {
                 const status = params.row.status;
                 const isCancelled = status === 'CANCELLED';
                 const isCompleted = status === 'COMPLETED';
+                const isAiReviewed = status === 'AI_REVIEWED';
 
                 return (
                     <Stack direction="row" spacing={1}>
@@ -177,7 +224,7 @@ export default function MedicalRecordDetailPage() {
                         </Tooltip>
 
                         {/* Edit Priority: Chỉ hiện khi chưa xong/hủy */}
-                        {!isCancelled && !isCompleted && (
+                        {!isCancelled && !isCompleted && !isAiReviewed &&  (
                             <Tooltip title="Edit Priority">
                                 <IconButton size="small" sx={{ color: '#fb8c00' }}
                                     onClick={() => handleOpenEditPriority(params.row)}>
@@ -187,7 +234,7 @@ export default function MedicalRecordDetailPage() {
                         )}
 
                         {/* Print: Chỉ hiện khi xong */}
-                        {isCompleted && (
+                        {(isCompleted || isAiReviewed) && (
                             <Tooltip title="Print Report">
                                 <IconButton size="small" color="secondary" onClick={() => handlePrint(params.row.testOrderId)}>
                                     <PrintIcon />
@@ -196,10 +243,26 @@ export default function MedicalRecordDetailPage() {
                         )}
 
                         {/* Cancel: Chỉ hiện khi Pending/In-Progress */}
-                        {!isCompleted && !isCancelled && (
+                        {!isCompleted && !isCancelled && !isAiReviewed && (
                             <Tooltip title="Cancel Order">
                                 <IconButton size="small" color="error" onClick={() => handleCancelClick(params.row.testOrderId)}>
                                     <DeleteIcon />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+
+                        {isCompleted && (
+                            <Tooltip title="Review by AI">
+                                <IconButton size="small" color="primary" onClick={() => handleAIReview(params.row)}>
+                                    <span style={{ fontSize: 20 }}>🤖</span>
+                                </IconButton>
+                            </Tooltip>
+                        )}
+
+                        {isAiReviewed && (
+                            <Tooltip title="View AI Review">
+                                <IconButton size="small" color="primary" onClick={() => handleAIReview(params.row)}>
+                                    <span style={{ fontSize: 20 }}>🤖</span>
                                 </IconButton>
                             </Tooltip>
                         )}
@@ -270,6 +333,7 @@ export default function MedicalRecordDetailPage() {
                                     <MenuItem value="IN_PROGRESS">In Progress</MenuItem>
                                     <MenuItem value="COMPLETED">Completed</MenuItem>
                                     <MenuItem value="CANCELLED">Cancelled</MenuItem>
+                                    <MenuItem value="AI_REVIEWED">AI Reviewed</MenuItem>
                                 </TextField>
                                 <TextField select size="small" label="Priority" value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} sx={{ minWidth: 130 }}>
                                     <MenuItem value="ALL">All Priority</MenuItem>
@@ -322,6 +386,43 @@ export default function MedicalRecordDetailPage() {
                     <Button onClick={handleConfirm} variant="contained" color="error" autoFocus>Yes</Button>
                 </DialogActions>
             </Dialog>
+
+            <Dialog open={openAiDialog} onClose={() => setOpenAiDialog(false)} maxWidth="sm" fullWidth>
+                <DialogTitle>AI Review Result</DialogTitle>
+                <DialogContent dividers>
+                    <Typography variant="subtitle1" gutterBottom>
+                        {aiReviewResult?.aiComments || "No comments"}
+                    </Typography>
+                    <Divider sx={{ my: 2 }} />
+                    {(aiReviewResult?.items || []).map((item, idx) => (
+                        <Box key={idx} sx={{ mb: 2 }}>
+                            <Typography variant="body2">
+                                <b>{item.code}</b> ({item.name}): {item.value} {item.unit} | Ref: {item.refLow} – {item.refHigh} | <b>{item.flag}</b>
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">{item.comment}</Typography>
+                        </Box>
+                    ))}
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setOpenAiDialog(false)}>Close</Button>
+                    <Button variant="contained" color="primary" onClick={async () => {
+                        try {
+                            const confirmRes = await testOrderService.aiConfirm(aiReviewResult.orderId);
+                            setAiReviewResult(confirmRes.data || confirmRes);
+                            showSnack("AI result confirmed");
+
+                            await loadOrders();
+
+                            setOpenAiDialog(false);
+                        } catch (e) {
+                            showSnack(e.response?.data?.message || "Failed to confirm AI review", "error");
+                        }
+                    }}>
+                        Confirm AI Review
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
 
             {/* Global Snackbar */}
             <Snackbar open={snack.open} autoHideDuration={4000} onClose={() => setSnack({ ...snack, open: false })} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>

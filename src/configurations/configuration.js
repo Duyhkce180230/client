@@ -5,8 +5,8 @@ export const OAuthConfig = {
 };
 
 export const CONFIG = {
-API_GATEWAY: "https://gateway-2-ol7s.onrender.com",
-PATIENT_API: "https://gateway-2-ol7s.onrender.com",
+API_GATEWAY: "http://localhost:8888/api/v1",
+PATIENT_API: "http://localhost:8888/api/v1",
 }
 export const API = {
  LOGIN: "/identity/auth/log-in",

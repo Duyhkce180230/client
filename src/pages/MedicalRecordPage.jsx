@@ -142,13 +142,13 @@ export default function MedicalRecordPage() {
             <Button
               size="small"
               color="error"
-              onClick={() => handleDelete(p.row.id)}
+              onClick={() => handleDelete(p.row.id)}  // Gọi hàm xóa khi nhấn nút
             >
               Xoá
             </Button>
           </Stack>
         ),
-      },
+      }
     ],
     [patientsMap]
   );
